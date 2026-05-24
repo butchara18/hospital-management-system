@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="hospitalApp">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Hospital Management System</title>
+
+    <!-- CSS -->
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Font Awesome -->
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- AngularJS -->
+
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+
+</head>
+
+<body ng-controller="mainController">
+
+    <!-- Sidebar -->
+
+    <div class="sidebar">
+
+        <!-- Logo Section -->
+
+        <div class="logo-section">
+
+            <img src="{{ url_for('static', filename='images/hospital-logo.png') }}"
+                 alt="Hospital Logo">
+
+            <h2>Smart Hospital System</h2>
+
+        </div>
+
+        <!-- Sidebar Menu -->
+
+        <ul>
+
+            <li><i class="fa fa-chart-line"></i> Dashboard</li>
+
+            <li><i class="fa fa-user-injured"></i> Patients</li>
+
+            <li><i class="fa fa-user-doctor"></i> Doctors</li>
+
+            <li><i class="fa fa-calendar-check"></i> Appointments</li>
+
+            <li><i class="fa fa-money-bill"></i> Billing</li>
+
+            <li><i class="fa fa-file-medical"></i> Reports</li>
+
+            <li><i class="fa fa-right-from-bracket"></i> Logout</li>
+
+        </ul>
+
+    </div>
+
+    <!-- Main Content -->
+
+    <div class="main-content">
+        <!-- Success Message -->
+
+        <div class="success-box"
+         ng-show="successMessage">
+
+         [[ successMessage ]]
+
+    </div>
+
+        <!-- Navbar -->
+
+        <div class="navbar">
+
+            <!-- Left Title -->
+
+            <div class="navbar-title">
+
+                <h2>Smart Hospital System</h2>
+
+            </div>
+
+            <!-- Center Quote -->
+
+            <div class="navbar-quote">
+
+                <img src="{{ url_for('static', filename='images/hospital-logo.png') }}"
+                     alt="Save Human Logo">
+
+                <p>Care For Better Life</p>
+
+            </div>
+
+            <!-- Right Admin -->
+
+            <div class="admin-section">
+
+                <p>Welcome Admin</p>
+
+                <p id="clock"></p>
+
+            </div>
+
+        </div>
+
+        <!-- Success Message -->
+
+        <div class="success-box"
+             ng-show="successMessage">
+
+            [[ successMessage ]]
+
+        </div>
+
+        <!-- Dashboard Cards -->
+
+        <div class="cards">
+
+            <div class="card">
+
+                <h3>Total Patients</h3>
+
+                <p>[[ patients.length ]]</p>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Available Doctors</h3>
+
+                <p>12</p>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Today Appointments</h3>
+
+                <p>58</p>
+
+            </div>
+
+            <div class="card">
+
+                <h3>Emergency Cases</h3>
+
+                <p>5</p>
+
+            </div>
+
+        </div>
+
+        <!-- Add Patient Form -->
+
+        <div class="form-section">
+
+            <h2>
+                [[ editMode ? 'Update Patient' : 'Add Patient' ]]
+            </h2>
+
+            <!-- Name -->
+
+            <div class="field-group">
+
+                <label>
+                    Name <span class="required-star">*</span>
+                </label>
+
+                <input type="text"
+                       ng-model="patient.name"
+                       ng-change="validateName()"
+                       ng-blur="validateField('name')"
+                       ng-class="{'error-border': errors.name}"
+                       placeholder="Enter Patient Name">
+
+                <small class="error-text"
+                       ng-show="errors.name">
+
+                    Enter Valid Name
+
+                </small>
+
+            </div>
+
+            <!-- Age -->
+
+            <div class="field-group">
+
+                <label>Age</label>
+
+                <input type="number"
+                       ng-model="patient.age"
+                       placeholder="Enter Age">
+
+            </div>
+
+            <!-- Gender -->
+
+            <div class="field-group">
+
+                <label>
+                    Gender <span class="required-star">*</span>
+                </label>
+
+                <select ng-model="patient.gender"
+                        ng-blur="validateField('gender')"
+                        ng-class="{'error-border': errors.gender}">
+
+                    <option value="">Select Gender</option>
+
+                    <option value="Male">Male</option>
+
+                    <option value="Female">Female</option>
+
+                </select>
+
+                <small class="error-text"
+                       ng-show="errors.gender">
+
+                    Select Gender
+
+                </small>
+
+            </div>
+
+            <!-- Visit Reason -->
+
+            <div class="field-group">
+
+                <label>
+                    Visit Reason <span class="required-star">*</span>
+                </label>
+
+                <select ng-model="patient.visit_reason"
+                        ng-blur="validateField('visit_reason')"
+                        ng-class="{'error-border': errors.visit_reason}">
+
+                    <option value="">Select Visit Reason</option>
+
+                    <option value="Fever">Fever</option>
+                    <option value="Diabetes Related">Diabetes Related</option>
+                    <option value="Pregnancy">Pregnancy</option>
+                    <option value="Bone Injuries">Bone Injuries</option>
+                    <option value="Heart Problem">Heart Problem</option>
+                    <option value="Skin Allergy">Skin Allergy</option>
+                    <option value="Headache">Headache</option>
+                    <option value="Blood Pressure">Blood Pressure</option>
+                    <option value="Stomach Pain">Stomach Pain</option>
+                    <option value="General Checkup">General Checkup</option>
+
+                </select>
+
+                <small class="error-text"
+                       ng-show="errors.visit_reason">
+
+                    Select Visit Reason
+
+                </small>
+
+            </div>
+
+            <!-- Date -->
+
+            <div class="field-group">
+
+                <label>Date Of Joining</label>
+
+                <input type="date"
+                       ng-model="patient.joining">
+
+            </div>
+
+            <!-- Button -->
+
+            <button ng-click="addPatient()">
+
+                [[ editMode ? 'Update Patient' : 'Add Patient' ]]
+
+            </button>
+
+        </div>
+
+        <!-- Search Patients -->
+
+        <div class="search-section">
+
+            <h2>Search Patients</h2>
+
+            <div class="search-box">
+
+                <i class="fa fa-search"></i>
+
+                <input type="text"
+                       ng-model="searchText"
+                       placeholder="Search Patient Here...">
+
+            </div>
+
+            <button class="search-btn"
+                    ng-click="searchPatient()">
+
+                Search
+
+            </button>
+
+            <!-- Search Error -->
+
+            <small class="error-text"
+                   ng-show="searchError">
+
+                "[[ searchText ]]" is not there in the list
+
+            </small>
+
+        </div>
+
+        <!-- Recent Patients -->
+
+        <div class="table-section">
+
+            <h2>Recent Patients</h2>
+
+            <table>
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Visit Reason</th>
+                    <th>Date Of Joining</th>
+                    <th>Actions</th>
+
+                </tr>
+
+                <tr ng-repeat="p in patients | filter:searchText">
+
+                    <td>[[ p.id ]]</td>
+                    <td>[[ p.name ]]</td>
+                    <td>[[ p.age ]]</td>
+                    <td>[[ p.gender ]]</td>
+                    <td>[[ p.visit_reason ]]</td>
+                    <td>[[ p.joining ]]</td>
+
+                    <td>
+
+                        <button class="edit-btn"
+                                ng-click="editPatient(p)">
+
+                            Edit
+
+                        </button>
+
+                        <button class="delete-btn"
+                                ng-click="deletePatient(p.id)">
+
+                            Delete
+
+                        </button>
+
+                    </td>
+
+                </tr>
+
+            </table>
+
+        </div>
+
+        <!-- Footer -->
+
+        <footer>
+
+            © 2026 Smart Hospital System |
+            Developed Using Flask & AngularJS
+
+        </footer>
+
+    </div>
+
+    <!-- AngularJS -->
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+    <!-- JavaScript -->
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>
